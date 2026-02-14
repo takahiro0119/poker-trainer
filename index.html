@@ -101,6 +101,20 @@
             margin-bottom: 5px;
             font-size: 14px;
         }
+        .player-position {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .position-btn { background: #ffc107; color: black; }
+        .position-sb { background: #6c757d; color: white; }
+        .position-bb { background: #17a2b8; color: white; }
+        .position-utg { background: #dc3545; color: white; }
+        .position-mp { background: #6f42c1; color: white; }
+        .position-co { background: #28a745; color: white; }
         .player-style {
             font-size: 11px;
             color: #aaa;
@@ -399,6 +413,7 @@
         </div>
         
         <div class="my-area">
+            <div class="player-position" id="my-position">-</div>
             <div class="player-name">あなた</div>
             <div class="player-chips">チップ: <span id="my-chips">1000</span></div>
             <div class="my-cards" id="my-cards">
@@ -993,6 +1008,41 @@
             document.getElementById('raise-amount').textContent = amount;
         }
         
+        // ポジション名取得
+        function getPositionName(playerIndex) {
+            const numPlayers = gameState.players.length;
+            const dealer = gameState.dealerPosition;
+            
+            // 各ポジションを計算
+            const btnPos = dealer;
+            const sbPos = (dealer + 1) % numPlayers;
+            const bbPos = (dealer + 2) % numPlayers;
+            const utgPos = (dealer + 3) % numPlayers;
+            const mpPos = (dealer + 4) % numPlayers;
+            const coPos = (dealer + 5) % numPlayers;
+            
+            if (playerIndex === btnPos) return 'BTN';
+            if (playerIndex === sbPos) return 'SB';
+            if (playerIndex === bbPos) return 'BB';
+            if (playerIndex === utgPos) return 'UTG';
+            if (playerIndex === mpPos) return 'MP';
+            if (playerIndex === coPos) return 'CO';
+            return '';
+        }
+        
+        function getPositionClass(playerIndex) {
+            const pos = getPositionName(playerIndex);
+            const classes = {
+                'BTN': 'position-btn',
+                'SB': 'position-sb',
+                'BB': 'position-bb',
+                'UTG': 'position-utg',
+                'MP': 'position-mp',
+                'CO': 'position-co'
+            };
+            return classes[pos] || '';
+        }
+        
         // 表示更新
         function updateDisplay() {
             // コミュニティカード
@@ -1008,9 +1058,12 @@
                 const realIndex = i + 1;
                 const isActive = gameState.currentPlayer === realIndex && !gameState.isPlayerTurn;
                 const showCards = gameState.phase === 'showdown' && !p.folded;
+                const position = getPositionName(realIndex);
+                const positionClass = getPositionClass(realIndex);
                 
                 return `
                     <div class="player ${p.folded ? 'folded' : ''} ${isActive ? 'active' : ''}">
+                        <div class="player-position ${positionClass}">${position}</div>
                         <div class="player-name">${p.name}</div>
                         <div class="player-style">${p.style}</div>
                         <div class="player-chips">💰 ${p.chips}</div>
@@ -1030,6 +1083,12 @@
             
             // 自分のチップ
             document.getElementById('my-chips').textContent = gameState.players[0].chips;
+            
+            // 自分のポジション
+            const myPosition = getPositionName(0);
+            const myPosElement = document.getElementById('my-position');
+            myPosElement.textContent = myPosition;
+            myPosElement.className = 'player-position ' + getPositionClass(0);
             
             // 自分のハンドランク
             if (gameState.communityCards.length >= 3) {
